@@ -169,11 +169,12 @@ app.put('/api/records/:id/checkout', (req, res) => {
 
 // Endpoint SSE para el panel de analista en tiempo real
 app.get('/api/events', (req, res) => {
-  // Establecer cabeceras HTTP para Server-Sent Events
+  // Establecer cabeceras HTTP para Server-Sent Events y deshabilitar buffering en Nginx/Render
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive'
+    'Connection': 'keep-alive',
+    'X-Accel-Buffering': 'no'
   });
 
   // Enviar mensaje inicial de handshake
