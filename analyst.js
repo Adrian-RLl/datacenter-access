@@ -63,14 +63,14 @@ function connectSSE() {
   eventSource = new EventSource('/api/events');
 
   eventSource.onopen = () => {
-    connDot.className = 'conn-dot active';
-    connText.textContent = 'En tiempo real (Conectado)';
+    if (connDot) connDot.className = 'conn-dot active';
+    if (connText) connText.textContent = 'En tiempo real (Conectado)';
   };
 
   eventSource.onerror = (err) => {
     console.error('SSE Error:', err);
-    connDot.className = 'conn-dot inactive';
-    connText.textContent = 'Desconectado (Reconectando...)';
+    if (connDot) connDot.className = 'conn-dot inactive';
+    if (connText) connText.textContent = 'Desconectado (Reconectando...)';
     
     // Reintentar conexión después de 5 segundos
     setTimeout(connectSSE, 5000);

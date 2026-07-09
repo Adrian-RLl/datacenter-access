@@ -88,7 +88,7 @@ function addVisitorRow() {
       </div>
       <div>
         <label>DNI / Documento <span class="req">*</span></label>
-        <input type="text" class="v-dni" inputmode="numeric" required>
+        <input type="text" class="v-dni" inputmode="numeric" maxlength="8" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej. 12345678" required>
       </div>
     </div>
   `;
