@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel del Analista · Data Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Estilos específicos para la consola del analista */
+    .dashboard-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #0f172a;
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px 28px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .dashboard-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #10b981, #3b82f6);
+    }
+
+    .dashboard-title-area h1 {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dashboard-title-area p {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    /* Estado de Conexión */
+    .conn-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: var(--mono);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #94a3b8;
+      display: inline-block;
+    }
+
+    .conn-dot.active {
+      background-color: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulseGreen 1.8s infinite;
+    }
+
+    .conn-dot.inactive {
+      background-color: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: pulseRed 1.8s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.6; }
+    }
+
+    @keyframes pulseRed {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.6; }
+    }
+
+    /* Estadísticas rápidas (KPIs) */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background-color: var(--border-color);
+    }
+
+    .kpi-card.kpi-active::before {
+      background-color: #3b82f6;
+    }
+
+    .kpi-card.kpi-overdue::before {
+      background-color: #ef4444;
+    }
+
+    .kpi-card.kpi-total::before {
+      background-color: #10b981;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .kpi-subtext {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Pestañas horizontales */
+    .tabs-analyst {
+      margin-bottom: 20px;
+    }
+
+
+
+    /* Filtros del historial */
+    .filters-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-input-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .filter-select-wrap {
+      width: 160px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-wrap">
+
+
+
+    <div class="dashboard-header">
+      <div class="dashboard-title-area">
+        <h1>Consola de Control del Analista</h1>
+        <p>Centro de seguridad y monitoreo de accesos al Data Center</p>
+      </div>
+      <div class="conn-status">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connText">Estableciendo conexión...</span>
+      </div>
+    </div>
+
+    <!-- KPIs de Monitoreo -->
+    <div class="kpi-row">
+      <div class="kpi-card kpi-active">
+        <span class="kpi-label">Visitantes Adentro</span>
+        <span class="kpi-value" id="kpiActiveCount">0</span>
+        <span class="kpi-subtext">Con estancia activa actualmente</span>
+      </div>
+      <div class="kpi-card kpi-overdue">
+        <span class="kpi-label">Tiempo Excedido</span>
+        <span class="kpi-value" id="kpiOverdueCount">0</span>
+        <span class="kpi-subtext">Han superado el tiempo límite</span>
+      </div>
+      <div class="kpi-card kpi-total">
+        <span class="kpi-label">Total Visitas Hoy</span>
+        <span class="kpi-value" id="kpiTotalToday">0</span>
+        <span class="kpi-subtext">Registros creados en la fecha</span>
+      </div>
+    </div>
+
+    <!-- Pestañas -->
+    <div class="tabs tabs-analyst">
+      <button class="tab active" data-view="viewActivos">Monitoreo Activo <span class="badge" id="pendingBadge">0</span></button>
+      <button class="tab" data-view="viewHistorial">Historial General</button>
+    </div>
+
+    <!-- Confirmación superior flotante/fija -->
+    <div class="confirm" id="confirmBox">
+      <strong>Notificación de Sistema</strong>
+      <span id="confirmText"></span>
+    </div>
+
+    <!-- ================= TAB 1: INGRESOS ACTIVOS / SALIDA ================= -->
+    <div class="view active" id="viewActivos">
+      <div class="panel">
+        <div class="search-bar">
+          <label for="searchActive">Filtrar visitas en curso</label>
+          <input type="text" id="searchActive" placeholder="Buscar por nombre, DNI, empresa o labor...">
+        </div>
+        <div class="pending-list" id="activeList">
+          <!-- Se llenará dinámicamente -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 2: HISTORIAL GENERAL ================= -->
+    <div class="view" id="viewHistorial">
+      <div class="panel">
+        <div class="history-header">
+          <h3>Registro de Entradas y Salidas</h3>
+          <button type="button" class="btn-confirm-exit" id="exportCsvBtn">Descargar Excel (CSV)</button>
+        </div>
+        <div style="padding: 16px 24px 0;">
+          <div class="filters-row">
+            <div class="filter-input-wrap">
+              <input type="text" id="searchHistory" placeholder="Buscar en historial por visitante, DNI, empresa, labor...">
+            </div>
+            <div class="filter-select-wrap">
+              <select id="filterEstado">
+                <option value="todos">Todos los estados</option>
+                <option value="abierto">Dentro (Activo)</option>
+                <option value="cerrado">Salió (Cerrado)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="history-table-wrap" id="historyWrap">
+          <!-- Se llenará dinámicamente -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="analyst.js"></script>
+</body>
+
+</html>

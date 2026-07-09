@@ -1,0 +1,15 @@
+{
+  "name": "registro-datacenter",
+  "version": "1.0.0",
+  "description": "Sistema de Control de Acceso Sincronizado para Data Center",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

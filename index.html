@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Ingreso · Data Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Ajustes específicos para la interfaz limpia del visitante */
+    .visitor-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding-top: 20px;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Estado de Éxito */
+    .success-card {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .success-card.active {
+      display: block;
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      background-color: #eefcf3;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-green);
+      font-size: 36px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .success-icon::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border: 2px solid #eefcf3;
+      border-radius: 50%;
+      animation: pulseOutline 2s infinite;
+    }
+
+    @keyframes pulseOutline {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+
+    .success-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .success-description {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 500px;
+      margin: 0 auto 36px;
+    }
+
+    .btn-new-register {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-new-register:hover {
+      background-color: var(--accent-blue-hover);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="visitor-wrap">
+
+    <div class="header">
+      <p class="eyebrow">Auto-registro de Entrada</p>
+      <h1>Registro de Ingreso — Data Center</h1>
+      <p>Complete el formulario con sus datos para solicitar el ingreso a la sala.</p>
+    </div>
+
+    <!-- ================= FORMULARIO DE INGRESO ================= -->
+    <form id="accessForm">
+
+      <fieldset>
+        <legend><span class="num">1</span> Procedencia <span class="line"></span></legend>
+        <div class="grid" style="margin-bottom:14px;">
+          <label>Tipo de visita <span class="req">*</span></label>
+          <div class="radio-row">
+            <label class="radio-pill">
+              <input type="radio" name="origen" value="interno" required checked>
+              <span>Personal interno</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="origen" value="externo" required>
+              <span>Externo / Proveedor</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="conditional active" id="bloqueInterno">
+          <div class="grid cols-2">
+            <div>
+              <label for="area">Área / Gerencia <span class="req">*</span></label>
+              <input type="text" id="area" name="area" placeholder="Ej. Infraestructura TI">
+            </div>
+            <div>
+              <label for="jefeArea">Responsable / Jefe directo <span class="hint">(opcional)</span></label>
+              <input type="text" id="jefeArea" name="jefeArea" placeholder="Nombre del responsable">
+            </div>
+          </div>
+        </div>
+
+        <div class="conditional" id="bloqueExterno">
+          <div class="grid cols-2">
+            <div>
+              <label for="empresa">Nombre de la empresa <span class="req">*</span></label>
+              <input type="text" id="empresa" name="empresa" placeholder="Razón social">
+            </div>
+            <div>
+              <label for="contactoInterno">Contacto / autoriza el ingreso <span class="req">*</span></label>
+              <input type="text" id="contactoInterno" name="contactoInterno"
+                placeholder="Persona interna que autoriza">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">2</span> Visitantes <span class="line"></span></legend>
+        <div id="visitorsContainer"></div>
+        <button type="button" class="add-visitor-btn" id="addVisitorBtn">+ Agregar otra persona</button>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">3</span> Motivo de ingreso <span class="line"></span></legend>
+        <div class="grid" style="margin-bottom:14px;">
+          <div>
+            <label for="labor">Labor a realizar <span class="req">*</span></label>
+            <textarea id="labor" name="labor"
+              placeholder="Describa la actividad: mantenimiento de rack 12, cambio de disco, inspección, etc."
+              required></textarea>
+          </div>
+        </div>
+        <div class="grid cols-2">
+          <div>
+            <label>Tiempo estimado dentro <span class="req">*</span></label>
+            <!-- Botones rápidos de selección para facilitar el ingreso táctil -->
+            <div class="time-presets" id="timePresetsContainer">
+              <button type="button" class="preset-btn active" data-value="30" data-unit="minutos">30 min</button>
+              <button type="button" class="preset-btn" data-value="1" data-unit="horas">1 hora</button>
+              <button type="button" class="preset-btn" data-value="2" data-unit="horas">2 horas</button>
+              <button type="button" class="preset-btn" data-value="4" data-unit="horas">4 horas</button>
+              <button type="button" class="preset-btn" data-value="custom">Otro</button>
+            </div>
+
+            <!-- Entrada personalizada que se muestra solo si eligen "Otro" -->
+            <div class="custom-time-wrap" id="customTimeInput">
+              <input type="number" id="tiempoEstimadoValor" name="tiempoEstimadoValor" min="1" step="1"
+                placeholder="Ej. 45" style="flex:1;">
+              <select id="tiempoEstimadoUnidad" name="tiempoEstimadoUnidad" style="width:130px;">
+                <option value="minutos">minutos</option>
+                <option value="horas">horas</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="equipoIngresa">Equipos / herramientas que ingresan <span
+                class="hint">(opcional)</span></label>
+            <input type="text" id="equipoIngresa" name="equipoIngresa"
+              placeholder="Laptop, maletín de herramientas, etc.">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">4</span> Firma de entrada <span class="line"></span></legend>
+        <p style="font-size:12.5px;color:#8896a8;margin:-4px 0 12px;">Si ingresan varias personas, con la firma de la
+          persona responsable del grupo es suficiente. La salida se registrará por persona.</p>
+        <div class="sig-card">
+          <h4>Firma de quien ingresa</h4>
+          <p class="sig-sub">se registra al autorizar el acceso</p>
+          <canvas id="canvasEntrada"></canvas>
+          <div class="sig-actions">
+            <span class="timestamp" id="tsEntrada">— sin firmar —</span>
+            <button type="button" class="clear-btn" id="clearEntrada">Limpiar</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="footer-actions">
+        <button type="submit" class="submit-btn" id="submitBtn">Registrar ingreso</button>
+        <p class="note">El registro queda como <strong>pendiente</strong> hasta que se autorice y firme la salida.<br><span class="required-flag">* campos obligatorios</span></p>
+      </div>
+    </form>
+
+    <!-- ================= TARJETA DE ÉXITO ================= -->
+    <div class="success-card" id="successCard">
+      <div class="success-icon">✓</div>
+      <h2 class="success-title">¡Registro Recibido!</h2>
+      <p class="success-description" id="successDesc">
+        Tu solicitud de ingreso ha sido enviada con éxito. Por favor, comunícate con el analista en recepción para confirmar tu acceso y autorizar la entrada.
+      </p>
+      <button type="button" class="btn-new-register" id="btnResetForm">
+        <span>✏️</span> Registrar otro ingreso
+      </button>
+    </div>
+
+  </div>
+
+  <script src="visitor.js"></script>
+</body>
+
+</html>
