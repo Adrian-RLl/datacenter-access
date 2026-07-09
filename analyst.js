@@ -48,7 +48,7 @@ tabs.forEach(tab => {
       renderActiveList();
     } else if (viewId === 'viewHistorial') {
       renderHistoryTable();
-
+    }
   });
 });
 
